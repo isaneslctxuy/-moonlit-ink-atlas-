@@ -13,7 +13,7 @@
 }
 
 .mia-root.is-light {
-  --mia-slider-accent: #3D6A73;
+  --mia-slider-accent: #5C564C;
 }
 
 .mia-stage {
@@ -191,7 +191,7 @@ input[type="range"].mia-slider {
 .mia-root.is-light .mia-timeline input[type="range"],
 body.is-light .demo-timeline input[type="range"],
 body.is-light input[type="range"] {
-  accent-color: var(--mia-slider-accent, #3D6A73);
+  accent-color: var(--mia-slider-accent, #5C564C);
 }
 
 .mia-timeline-label {

@@ -1,6 +1,6 @@
 {
   "name": "moonlit-ink-atlas",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Offline WebGL 3D knowledge graph plugin for Obsidian in Oriental ink-wash and moonlit styles.",
   "main": "main.js",
   "scripts": {

@@ -216,10 +216,19 @@ export function validateTheme(
     pal.edgeColor, pal.edgeHighlight, pal.dustColor, pal.orbitRingColor, pal.labelColor, pal.hudText, pal.hudAccent
   ];
   if (!palHex.every(isHex)) return { ok: false, error: "Invalid hex color in palette." };
-  const [
-    bgTop, bgBottom, fogColor, nodePrimary, nodeSecondary, nodeHub, nodeHighlight,
-    edgeColor, edgeHighlight, dustColor, orbitRingColor, labelColor, hudText, hudAccent
-  ] = palHex;
+  const bgTop = palHex[0];
+  const bgBottom = palHex[1];
+  const fogColor = palHex[2];
+  const nodePrimary = palHex[3];
+  const nodeSecondary = palHex[4];
+  const nodeHub = palHex[5];
+  const nodeHighlight = palHex[6];
+  const edgeColor = palHex[7];
+  const edgeHighlight = palHex[8];
+  const dustColor = palHex[9];
+  const orbitRingColor = palHex[10];
+  const labelColor = palHex[11];
+  const hudAccent = palHex[13];
   if (!isHexPalette(pal.clusterPalette)) return { ok: false, error: "Invalid palette.clusterPalette." };
   if (!isNum(pal.fogDensity, 0, 0.05) || !isNum(pal.edgeOpacity, 0, 1) || !isNum(pal.dustOpacity, 0, 1)) {
     return { ok: false, error: "Invalid numeric density/opacity in palette." };
@@ -233,7 +242,10 @@ export function validateTheme(
   if (!isObj(pos)) return { ok: false, error: "Missing poster block." };
   const posHex = [pos.matColor, pos.borderColor, pos.innerRuleColor, pos.titleColor, pos.subtitleColor];
   if (!posHex.every(isHex)) return { ok: false, error: "Invalid hex color in poster block." };
-  const [matColor, borderColor, innerRuleColor, titleColor, subtitleColor] = posHex;
+  const matColor = posHex[0];
+  const borderColor = posHex[1];
+  const titleColor = posHex[3];
+  const subtitleColor = posHex[4];
   if (!isSafeRelTexture(pos.overlayFile)) {
     return { ok: false, error: "Unsafe poster.overlayFile path." };
   }

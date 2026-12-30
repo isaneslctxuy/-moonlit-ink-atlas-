@@ -109,7 +109,7 @@ export class MoonlitAtlasView extends ItemView {
       "--mia-accent": theme.poster.accentColor,
       "--mia-bg-top": theme.scene.backgroundTop,
       "--mia-bg-bottom": theme.scene.backgroundBottom,
-      "--mia-slider-accent": theme.mode === "light" ? "#3D6A73" : "#9BC4CB"
+      "--mia-slider-accent": theme.mode === "light" ? "#5C564C" : "#9BC4CB"
     });
     if (this.stageEl) {
       this.stageEl.setCssProps({

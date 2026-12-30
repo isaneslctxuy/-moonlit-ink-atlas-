@@ -24,7 +24,7 @@ function applyDemoTheme(theme: AtlasTheme): void {
     "--mia-surface": theme.labels.pillBg,
     "--mia-border": theme.labels.pillBorder,
     "--mia-accent": theme.poster.accentColor,
-    "--mia-slider-accent": theme.mode === "light" ? "#3D6A73" : "#9BC4CB"
+    "--mia-slider-accent": theme.mode === "light" ? "#5C564C" : "#9BC4CB"
   };
   document.documentElement.setCssProps(props);
   document.body.setCssProps(props);
