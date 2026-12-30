@@ -1,0 +1,74 @@
+name: Release Obsidian Plugin
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read plugin version from manifest.json
+        id: meta
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Check if release already exists
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${{ steps.meta.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.check.outputs.exists == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies and build
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+          npm test
+
+      - name: Attest release assets
+        if: steps.check.outputs.exists == 'false'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      - name: Create GitHub Release with Obsidian plugin assets
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.meta.outputs.version }}" \
+            main.js manifest.json styles.css \
+            --title "${{ steps.meta.outputs.version }}" \
+            --notes "Moonlit Ink Atlas ${{ steps.meta.outputs.version }} for Obsidian.
+
+          - Offline WebGL 2 3D knowledge graph in Oriental ink-wash and moonlit celestial aesthetics.
+          - Includes 2 built-in free themes (Daylight Xuan Paper and Moonlit Ink Blue), scroll-unfolding timeline replay, 4K poster export with optional credit toggle, and a local ZIP theme pack importer.
+          - Zero network calls, zero telemetry."

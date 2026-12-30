@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "free-moonlit-ink",
+  "name": "Moonlit Ink Blue",
+  "nameZh": "夜间银月墨青",
+  "mode": "dark",
+  "description": "Silver-moon starlight over deep ink-blue night mist with celestial rings.",
+  "descriptionZh": "深青墨夜与银月同心星轨，沉静通透的夜间知识星图。",
+  "palette": {
+    "bgTop": "#141C24",
+    "bgBottom": "#1C252E",
+    "fogColor": "#1C252E",
+    "fogDensity": 0.0028,
+    "nodePrimary": "#DCE6F0",
+    "nodeSecondary": "#8FA6BA",
+    "nodeHub": "#F2F6FA",
+    "nodeHighlight": "#A8D5E2",
+    "clusterPalette": [
+      "#DCE6F0",
+      "#9BC4CB",
+      "#B8C7D9",
+      "#7FA3B8",
+      "#CAD2C5"
+    ],
+    "edgeColor": "#6C8499",
+    "edgeOpacity": 0.24,
+    "edgeHighlight": "#C5E4ED",
+    "dustColor": "#B7C9D9",
+    "dustOpacity": 0.38,
+    "orbitRingColor": "#5F788C",
+    "orbitRingOpacity": 0.22,
+    "labelColor": "#EAF1F7",
+    "labelBg": "rgba(20, 28, 36, 0.82)",
+    "hudText": "#E6EEF5",
+    "hudSurface": "rgba(20, 28, 36, 0.78)",
+    "hudBorder": "rgba(183, 201, 217, 0.22)",
+    "hudAccent": "#9BC4CB"
+  },
+  "atmosphere": {
+    "style": "celestial-scroll",
+    "layoutShape": "celestial-dome",
+    "paperGrain": 0.12,
+    "inkHalo": 0.65,
+    "showCelestialRings": true,
+    "showHorizonMist": true,
+    "nodeScale": 1.0,
+    "dustDensity": 0.55
+  },
+  "poster": {
+    "frameStyle": "celestial-chart",
+    "matColor": "#131A22",
+    "borderColor": "#4D6375",
+    "innerRuleColor": "#2F4150",
+    "titleColor": "#EAF1F7",
+    "subtitleColor": "#94AABB",
+    "titleFontFamily": "Georgia, 'Songti SC', 'Noto Serif CJK SC', serif",
+    "sealText": "月映",
+    "sealColor": "#5F788C",
+    "showCornerOrnaments": true
+  }
+}

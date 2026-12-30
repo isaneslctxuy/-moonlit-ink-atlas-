@@ -1,0 +1,244 @@
+.mia-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 0 !important;
+  user-select: none;
+}
+
+.mia-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mia-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.mia-label-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mia-node-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 7px;
+  font-size: 11px;
+  line-height: 1.35;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.84;
+  transition: opacity 120ms ease;
+}
+
+.mia-node-label.is-active {
+  opacity: 1;
+  font-weight: 600;
+  z-index: 4;
+}
+
+.mia-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.mia-hud-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.mia-select,
+.mia-search,
+.mia-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--mia-border, rgba(216, 226, 234, 0.25));
+  background: var(--mia-surface, rgba(20, 28, 36, 0.8));
+  color: var(--mia-text, #e6ecf0);
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+
+.mia-btn {
+  cursor: pointer;
+}
+
+.mia-btn:hover {
+  border-color: var(--mia-accent, #9bb5c7);
+}
+
+.mia-btn.is-accent {
+  border-color: var(--mia-accent, #9bb5c7);
+  font-weight: 600;
+}
+
+.mia-search {
+  width: 165px;
+}
+
+.mia-search-results {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  min-width: 220px;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 6px;
+  border: 1px solid var(--mia-border, rgba(216, 226, 234, 0.25));
+  background: var(--mia-surface, rgba(20, 28, 36, 0.94));
+  z-index: 20;
+}
+
+.mia-search-item {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--mia-text, #e6ecf0);
+  cursor: pointer;
+}
+
+.mia-search-item:hover {
+  background: rgba(155, 181, 199, 0.18);
+}
+
+.mia-timeline {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--mia-border, rgba(216, 226, 234, 0.25));
+  background: var(--mia-surface, rgba(20, 28, 36, 0.86));
+  color: var(--mia-text, #e6ecf0);
+  backdrop-filter: blur(8px);
+  z-index: 12;
+  min-width: min(520px, calc(100% - 32px));
+}
+
+.mia-slider {
+  flex: 1;
+}
+
+.mia-timeline-label {
+  font-size: 12px;
+  color: var(--mia-muted, #8fa6b8);
+  white-space: nowrap;
+}
+
+.mia-drawer {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  width: 280px;
+  max-height: calc(100% - 120px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--mia-border, rgba(216, 226, 234, 0.25));
+  background: var(--mia-surface, rgba(20, 28, 36, 0.9));
+  color: var(--mia-text, #e6ecf0);
+  backdrop-filter: blur(10px);
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mia-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.mia-drawer-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mia-drawer-meta {
+  font-size: 11px;
+  color: var(--mia-muted, #8fa6b8);
+}
+
+.mia-drawer-excerpt {
+  font-size: 12px;
+  line-height: 1.55;
+  opacity: 0.92;
+}
+
+.mia-drawer-sub {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mia-muted, #8fa6b8);
+}
+
+.mia-neighbor-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mia-chip {
+  padding: 3px 8px;
+  font-size: 11px;
+  border-radius: 4px;
+  border: 1px solid var(--mia-border, rgba(216, 226, 234, 0.25));
+  background: transparent;
+  color: var(--mia-text, #e6ecf0);
+  cursor: pointer;
+}
+
+.mia-chip:hover {
+  border-color: var(--mia-accent, #9bb5c7);
+}
+
+.mia-fallback,
+.mia-empty {
+  padding: 24px;
+  color: var(--mia-text, #e6ecf0);
+}
+
+.mia-fallback-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+}
+
+.is-hidden {
+  display: none !important;
+}

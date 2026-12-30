@@ -1,0 +1,122 @@
+import { getBuiltinThemes } from "../src/themes";
+import { AtlasWebGLScene } from "../src/webgl-scene";
+import { canvasToPngBytes, renderPosterCanvas } from "../src/poster-exporter";
+import { buildDemoVault } from "./demo-data";
+
+const stage = document.getElementById("stage");
+const themeSelect = document.getElementById("theme-select") as HTMLSelectElement | null;
+const resetBtn = document.getElementById("reset-btn");
+const playBtn = document.getElementById("play-btn");
+const slider = document.getElementById("timeline-slider") as HTMLInputElement | null;
+const timelineLabel = document.getElementById("timeline-label");
+const exportBtn = document.getElementById("export-btn");
+const creditCheck = document.getElementById("credit-check") as HTMLInputElement | null;
+
+if (stage) {
+  const data = buildDemoVault();
+  const themes = getBuiltinThemes();
+  let activeTheme = themes[0];
+
+  const scene = new AtlasWebGLScene(stage, data, activeTheme, {
+    lowPowerMode: false,
+    showHubLabels: true,
+    maxHubLabels: 16,
+    showLinks: true
+  });
+
+  if (themeSelect) {
+    for (const t of themes) {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = `${t.name.en} · ${t.name.zh}`;
+      themeSelect.appendChild(opt);
+    }
+    themeSelect.addEventListener("change", () => {
+      const next = themes.find((t) => t.id === themeSelect.value);
+      if (next) {
+        activeTheme = next;
+        scene.setTheme(next);
+      }
+    });
+  }
+
+  resetBtn?.addEventListener("click", () => scene.resetCamera(false));
+
+  let playing = false;
+  let cutoff = 1.0;
+  let raf = 0;
+  let lastTs = 0;
+
+  const updateLabel = (): void => {
+    if (!timelineLabel) return;
+    if (cutoff >= 0.999) {
+      timelineLabel.textContent = `Full Demo Vault (${data.nodes.length} notes · ${data.links.length} links)`;
+      return;
+    }
+    const ts = data.minTimestamp + (data.maxTimestamp - data.minTimestamp) * cutoff;
+    const vis = data.nodes.filter((n) => n.normTime <= cutoff + 0.0001).length;
+    timelineLabel.textContent = `${new Date(ts).toISOString().slice(0, 10)} · ${vis}/${data.nodes.length} notes`;
+  };
+  updateLabel();
+
+  const stopPlay = (): void => {
+    playing = false;
+    cancelAnimationFrame(raf);
+    if (playBtn) playBtn.textContent = "Replay Timeline";
+  };
+
+  playBtn?.addEventListener("click", () => {
+    if (playing) {
+      stopPlay();
+      return;
+    }
+    if (cutoff >= 0.999) cutoff = 0;
+    playing = true;
+    playBtn.textContent = "Pause";
+    lastTs = performance.now();
+    const tick = (now: number): void => {
+      if (!playing) return;
+      cutoff = Math.min(1, cutoff + ((now - lastTs) / 1000) * 0.12);
+      lastTs = now;
+      if (slider) slider.value = String(Math.round(cutoff * 1000));
+      scene.setCutoffTime(cutoff);
+      updateLabel();
+      if (cutoff >= 1) stopPlay();
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  });
+
+  slider?.addEventListener("input", () => {
+    stopPlay();
+    cutoff = Number(slider.value) / 1000;
+    scene.setCutoffTime(cutoff);
+    updateLabel();
+  });
+
+  exportBtn?.addEventListener("click", () => {
+    void (async () => {
+      exportBtn.textContent = "Rendering 4K...";
+      try {
+        const canvas = await renderPosterCanvas(scene, data, activeTheme, {
+          ratio: "16:9",
+          title: activeTheme.poster.colophon.defaultTitleEn,
+          subtitle: "",
+          showStats: true,
+          includeCredit: Boolean(creditCheck?.checked),
+          outputFolder: "",
+          lang: "en"
+        });
+        const bytes = await canvasToPngBytes(canvas);
+        const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `moonlit-ink-atlas-${activeTheme.id}-4k.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } finally {
+        exportBtn.textContent = "Export 4K Poster";
+      }
+    })();
+  });
+}
