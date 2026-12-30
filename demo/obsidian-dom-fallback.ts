@@ -51,18 +51,20 @@ function demoCreateEl<K extends keyof HTMLElementTagNameMap>(
   o?: DomElementInfo | string,
   callback?: (el: HTMLElementTagNameMap[K]) => void
 ): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
+  const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag) as HTMLElementTagNameMap[K];
   applyDomInfo(el, o);
   callback?.(el);
   return el;
 }
 
-const globalScope = globalThis as typeof globalThis & {
-  createEl?: typeof demoCreateEl;
-};
+if (typeof window !== "undefined") {
+  const globalScope = window as Window & {
+    createEl?: typeof demoCreateEl;
+  };
 
-if (typeof globalScope.createEl !== "function") {
-  globalScope.createEl = demoCreateEl;
+  if (typeof globalScope.createEl !== "function") {
+    globalScope.createEl = demoCreateEl;
+  }
 }
 
 if (typeof HTMLElement.prototype.createEl !== "function") {

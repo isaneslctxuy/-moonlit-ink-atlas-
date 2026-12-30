@@ -215,7 +215,7 @@ export class AtlasWebGLScene {
     const bgProps = {
       "--mia-bg-top": sc.backgroundTop,
       "--mia-bg-bottom": sc.backgroundBottom,
-      "--mia-slider-accent": this.theme.mode === "light" ? "#3D6A73" : "#9BC4CB"
+      "--mia-slider-accent": this.theme.mode === "light" ? "#5C564C" : "#9BC4CB"
     };
     applyCssProps(this.container, bgProps);
     const host = this.container.parentElement;
@@ -259,10 +259,17 @@ export class AtlasWebGLScene {
     });
   }
 
-  private disposeMaterial(mat: { dispose?: () => void; map?: { dispose?: () => void } | null } | null): void {
-    if (!mat) return;
-    if (mat.map && typeof mat.map.dispose === "function") mat.map.dispose();
-    if (typeof mat.dispose === "function") mat.dispose();
+  private disposeMaterial(mat: unknown): void {
+    if (!mat || typeof mat !== "object") return;
+    if ("map" in mat) {
+      const map = mat.map;
+      if (map && typeof map === "object" && "dispose" in map && typeof map.dispose === "function") {
+        map.dispose();
+      }
+    }
+    if ("dispose" in mat && typeof mat.dispose === "function") {
+      mat.dispose();
+    }
   }
 
   private addLines(group: Group, positions: number[], color: string, opacity: number): void {
@@ -286,7 +293,7 @@ export class AtlasWebGLScene {
     if (!group) return;
     group.traverse((obj) => {
       if ("geometry" in obj && obj.geometry instanceof BufferGeometry) obj.geometry.dispose();
-      if ("material" in obj && obj.material) this.disposeMaterial(obj.material as { dispose?: () => void; map?: { dispose?: () => void } | null });
+      if ("material" in obj && obj.material) this.disposeMaterial(obj.material);
     });
     this.scene.remove(group);
   }
@@ -1107,7 +1114,7 @@ export class AtlasWebGLScene {
     }
     if (this.moonMesh) {
       this.camera.getWorldDirection(this.moonMesh.position).multiplyScalar(420).add(this.camera.position);
-      this.moonMesh.position.y += 152;
+      this.moonMesh.position.y += 140;
       this.moonMesh.position.x += 176;
     }
     this.celestialGroup?.traverse((obj) => {

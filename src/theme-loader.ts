@@ -64,6 +64,7 @@ export async function loadAllThemes(app: App, themesFolder: string): Promise<Atl
       theme.resolvedPaperTextureUrl = await resolveVaultTexture(app, themeDir, rootPrefix, theme.poster.paperTexture);
       map.set(theme.id, theme);
     } catch {
+      continue;
     }
   }
 
