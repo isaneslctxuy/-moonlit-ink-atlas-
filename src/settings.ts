@@ -96,9 +96,10 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
       .setDesc("Import an offline theme pack ZIP into your vault themes folder.")
       .addButton((btn) => {
         btn.setButtonText("Choose ZIP file").onClick(() => {
-          const input = document.createElement("input");
-          input.type = "file";
-          input.accept = ".zip,application/zip";
+          const input = createEl("input", {
+            type: "file",
+            attr: { accept: ".zip,application/zip" }
+          });
           input.addEventListener("change", () => {
             const file = input.files?.[0];
             if (!file) return;

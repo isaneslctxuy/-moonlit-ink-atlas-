@@ -2,7 +2,7 @@ import esbuild from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 
-const outDir = path.resolve("../demo-dist");
+const outDir = path.resolve("docs");
 fs.mkdirSync(outDir, { recursive: true });
 
 await esbuild.build({

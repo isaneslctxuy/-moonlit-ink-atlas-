@@ -3,8 +3,12 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  padding: 0 !important;
   user-select: none;
+}
+
+.workspace-leaf-content .view-content.mia-root,
+.view-content.mia-root {
+  padding: 0;
 }
 
 .mia-stage {
@@ -12,6 +16,11 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--mia-bg-top, transparent) 0%,
+    var(--mia-bg-bottom, transparent) 100%
+  );
 }
 
 .mia-canvas {
@@ -19,6 +28,10 @@
   width: 100%;
   height: 100%;
   cursor: grab;
+}
+
+.mia-canvas.is-hover-node {
+  cursor: pointer;
 }
 
 .mia-label-layer {
@@ -32,17 +45,25 @@
   position: absolute;
   top: 0;
   left: 0;
+  display: block;
   padding: 2px 7px;
   font-size: 11px;
   line-height: 1.35;
   border-radius: 4px;
-  border: 1px solid transparent;
+  border: 1px solid var(--mia-label-border, transparent);
   white-space: nowrap;
   max-width: 190px;
   overflow: hidden;
   text-overflow: ellipsis;
   opacity: 0.84;
   transition: opacity 120ms ease;
+  color: var(--mia-label-color, inherit);
+  background: var(--mia-label-bg, transparent);
+  font-family: var(--mia-label-font, Georgia, "Songti SC", "Noto Serif CJK SC", serif);
+}
+
+.mia-node-label.is-offscreen {
+  display: none;
 }
 
 .mia-node-label.is-active {
@@ -239,6 +260,9 @@
   padding: 0;
 }
 
-.is-hidden {
-  display: none !important;
+.mia-root .is-hidden,
+.mia-search-results.is-hidden,
+.mia-timeline.is-hidden,
+.mia-drawer.is-hidden {
+  display: none;
 }

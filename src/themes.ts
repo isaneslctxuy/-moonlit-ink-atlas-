@@ -1,4 +1,3 @@
-import type { App, TFile } from "obsidian";
 import type { AtlasTheme, NodeStyle, PosterFrameStyle } from "./types";
 import freeXuanPaperRaw from "./builtin-themes/free-xuan-paper.json";
 import freeMoonlitInkRaw from "./builtin-themes/free-moonlit-ink.json";
@@ -18,15 +17,15 @@ function isNum(v: unknown, min: number, max: number): v is number {
   return typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
 }
 
+function isHexPalette(v: unknown): v is string[] {
+  return Array.isArray(v) && v.length > 0 && v.every(isHex);
+}
+
 function isSafeRelTexture(v: unknown): v is string | null {
   if (v === null || v === undefined || v === "") return true;
   if (typeof v !== "string") return false;
   if (v.includes("..") || v.startsWith("/") || v.includes("\\") || /^https?:/i.test(v)) return false;
   return /\.(png|webp)$/i.test(v);
-}
-
-function cleanVaultPath(p: string): string {
-  return p.replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\/+|\/+$/g, "");
 }
 
 function mapAtmosphereToNodeStyle(style: unknown): NodeStyle {
@@ -83,7 +82,7 @@ export function validateTheme(raw: unknown): { ok: true; theme: AtlasTheme } | {
   ) {
     return { ok: false, error: "Invalid hex color in palette." };
   }
-  if (!Array.isArray(pal.clusterPalette) || pal.clusterPalette.length === 0 || !pal.clusterPalette.every(isHex)) {
+  if (!isHexPalette(pal.clusterPalette)) {
     return { ok: false, error: "Invalid palette.clusterPalette." };
   }
   if (!isNum(pal.fogDensity, 0, 0.05) || !isNum(pal.edgeOpacity, 0, 1) || !isNum(pal.dustOpacity, 0, 1)) {
@@ -159,7 +158,7 @@ export function validateTheme(raw: unknown): { ok: true; theme: AtlasTheme } | {
       baseColor: pal.nodePrimary,
       hubColor: pal.nodeHub,
       orphanColor: pal.nodeSecondary,
-      clusterPalette: pal.clusterPalette as string[],
+      clusterPalette: pal.clusterPalette,
       haloColor: pal.nodeHighlight,
       haloOpacity: Math.min(0.6, inkHalo * 0.52),
       baseSize: 3.2 * atm.nodeScale,
@@ -215,69 +214,4 @@ export function getBuiltinThemes(): AtlasTheme[] {
     }
   }
   return list;
-}
-
-function bytesToDataUrl(bytes: ArrayBuffer, ext: string): string {
-  const mime = ext.toLowerCase() === "webp" ? "image/webp" : "image/png";
-  const u8 = new Uint8Array(bytes);
-  let binary = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < u8.length; i += chunk) {
-    binary += String.fromCharCode(...u8.subarray(i, i + chunk));
-  }
-  return `data:${mime};base64,${btoa(binary)}`;
-}
-
-async function resolveVaultTexture(
-  app: App,
-  themeDir: string,
-  rootPrefix: string,
-  relPath: string | null
-): Promise<string | null> {
-  if (!relPath) return null;
-  const cleanRel = relPath.replace(/^\/+/, "");
-  const candidates = [
-    cleanVaultPath(`${themeDir}/${cleanRel}`),
-    cleanVaultPath(`${rootPrefix}/${cleanRel}`),
-    cleanVaultPath(`${rootPrefix}/textures/${cleanRel}`)
-  ];
-  for (const path of candidates) {
-    const file = app.vault.getAbstractFileByPath(path);
-    if (file && "extension" in file) {
-      const tfile = file as TFile;
-      const buf = await app.vault.readBinary(tfile);
-      return bytesToDataUrl(buf, tfile.extension);
-    }
-  }
-  return null;
-}
-
-export async function loadAllThemes(app: App, themesFolder: string): Promise<AtlasTheme[]> {
-  const map = new Map<string, AtlasTheme>();
-  for (const t of getBuiltinThemes()) {
-    map.set(t.id, t);
-  }
-
-  const rootPrefix = cleanVaultPath(themesFolder);
-  const files = app.vault.getFiles().filter(
-    (f) => f.extension === "json" && f.path.startsWith(`${rootPrefix}/`) && !f.path.endsWith("/manifest.json")
-  );
-
-  for (const file of files) {
-    try {
-      const text = await app.vault.read(file);
-      const parsed: unknown = JSON.parse(text);
-      const check = validateTheme(parsed);
-      if (!check.ok) continue;
-      const themeDir = file.path.includes("/") ? file.path.slice(0, file.path.lastIndexOf("/")) : rootPrefix;
-      const theme: AtlasTheme = { ...check.theme, source: "vault" };
-      theme.resolvedBgTextureUrl = await resolveVaultTexture(app, themeDir, rootPrefix, theme.scene.bgTexture);
-      theme.resolvedPaperTextureUrl = await resolveVaultTexture(app, themeDir, rootPrefix, theme.poster.paperTexture);
-      map.set(theme.id, theme);
-    } catch {
-      // Skip malformed JSON files gracefully
-    }
-  }
-
-  return Array.from(map.values());
 }

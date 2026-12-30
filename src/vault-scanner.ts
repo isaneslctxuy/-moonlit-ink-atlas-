@@ -1,4 +1,5 @@
-import type { App, TFile } from "obsidian";
+import { TFile } from "obsidian";
+import type { App } from "obsidian";
 import type { GraphData, GraphLink, GraphNode } from "./types";
 import { computeGraphLayout } from "./layout-engine";
 
@@ -27,7 +28,7 @@ function parseDateValue(val: unknown): number | null {
 }
 
 export function scanVaultGraph(app: App, excludedFolders: string[]): GraphData {
-  const configDir = app.vault.configDir || ".obsidian";
+  const configDir = app.vault.configDir;
   const files = app.vault
     .getMarkdownFiles()
     .filter((f) => !isExcludedPath(f.path, configDir, excludedFolders));
@@ -39,7 +40,7 @@ export function scanVaultGraph(app: App, excludedFolders: string[]): GraphData {
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
     const cache = app.metadataCache.getFileCache(file);
-    const fm = cache?.frontmatter as Record<string, unknown> | undefined;
+    const fm = cache?.frontmatter;
 
     const topFolder = file.path.includes("/") ? file.path.split("/")[0] : "(root)";
     folderSet.add(topFolder);
@@ -141,8 +142,8 @@ export function scanVaultGraph(app: App, excludedFolders: string[]): GraphData {
 
 export async function readNoteExcerpt(app: App, path: string, maxChars = 260): Promise<string> {
   const file = app.vault.getAbstractFileByPath(path);
-  if (!file || !("extension" in file)) return "";
-  const content = await app.vault.cachedRead(file as TFile);
+  if (!(file instanceof TFile)) return "";
+  const content = await app.vault.cachedRead(file);
   const stripped = content
     .replace(/^---[\s\S]*?---\s*/, "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")

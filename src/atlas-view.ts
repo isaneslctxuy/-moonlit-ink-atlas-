@@ -100,11 +100,13 @@ export class MoonlitAtlasView extends ItemView {
     const root = this.contentEl;
     root.toggleClass("is-light", theme.mode === "light");
     root.toggleClass("is-dark", theme.mode === "dark");
-    root.style.setProperty("--mia-text", theme.labels.textColor);
-    root.style.setProperty("--mia-muted", theme.labels.mutedColor);
-    root.style.setProperty("--mia-surface", theme.labels.pillBg);
-    root.style.setProperty("--mia-border", theme.labels.pillBorder);
-    root.style.setProperty("--mia-accent", theme.poster.accentColor);
+    root.setCssProps({
+      "--mia-text": theme.labels.textColor,
+      "--mia-muted": theme.labels.mutedColor,
+      "--mia-surface": theme.labels.pillBg,
+      "--mia-border": theme.labels.pillBorder,
+      "--mia-accent": theme.poster.accentColor
+    });
   }
 
   private buildHud(lang: "en" | "zh"): void {
@@ -213,9 +215,10 @@ export class MoonlitAtlasView extends ItemView {
 
   public triggerZipImport(lang: "en" | "zh"): void {
     const s = getStrings(lang);
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".zip,application/zip";
+    const input = createEl("input", {
+      type: "file",
+      attr: { accept: ".zip,application/zip" }
+    });
     input.addEventListener("change", () => {
       const file = input.files?.[0];
       if (!file) return;
@@ -286,16 +289,16 @@ export class MoonlitAtlasView extends ItemView {
       if (this.timelineValue >= 1) {
         this.stopTimeline();
       } else {
-        this.timelineRaf = requestAnimationFrame(step);
+        this.timelineRaf = window.requestAnimationFrame(step);
       }
     };
-    this.timelineRaf = requestAnimationFrame(step);
+    this.timelineRaf = window.requestAnimationFrame(step);
   }
 
   private stopTimeline(): void {
     const s = getStrings(resolveLang(this.plugin.settings.language));
     this.timelinePlaying = false;
-    cancelAnimationFrame(this.timelineRaf);
+    window.cancelAnimationFrame(this.timelineRaf);
     if (this.timelinePlayBtn) this.timelinePlayBtn.setText(s.play);
   }
 

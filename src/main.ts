@@ -1,7 +1,7 @@
 import { Notice, Plugin, WorkspaceLeaf } from "obsidian";
 import type { AtlasSettings, AtlasTheme } from "./types";
 import { DEFAULT_SETTINGS } from "./types";
-import { loadAllThemes } from "./themes";
+import { loadAllThemes } from "./theme-loader";
 import { MoonlitAtlasView, VIEW_TYPE_MOONLIT_ATLAS } from "./atlas-view";
 import { MoonlitAtlasSettingTab } from "./settings";
 import { resolveLang } from "./i18n";
@@ -76,7 +76,7 @@ export default class MoonlitInkAtlasPlugin extends Plugin {
       leaf = workspace.getLeaf(true);
       await leaf.setViewState({ type: VIEW_TYPE_MOONLIT_ATLAS, active: true });
     }
-    workspace.revealLeaf(leaf);
+    await workspace.revealLeaf(leaf);
   }
 
   async refreshOpenViews(): Promise<void> {
