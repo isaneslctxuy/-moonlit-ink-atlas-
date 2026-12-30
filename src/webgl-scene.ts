@@ -2,6 +2,7 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   Color,
   Texture,
   DoubleSide,
@@ -15,6 +16,7 @@ import {
   Points,
   Scene,
   ShaderMaterial,
+  SRGBColorSpace,
   Vector3,
   WebGLRenderer
 } from "three";
@@ -41,9 +43,9 @@ const LINK_VERT = /* glsl */ `attribute float aTime;attribute float aHighlight;a
 
 const LINK_FRAG = /* glsl */ `uniform vec3 uColor;uniform vec3 uHighlightColor;varying float vAlpha;varying float vHighlight;void main(){if(vAlpha<=0.003)discard;vec3 col=mix(uColor,uHighlightColor,vHighlight);gl_FragColor=vec4(col,vAlpha);}`;
 
-const MOON_VERT = /* glsl */ `varying vec2 vUv;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(0.0,0.0,0.0,1.0);mv.xy+=position.xy*150.0;gl_Position=projectionMatrix*mv;}`;
+const MOON_VERT = /* glsl */ `varying vec2 vUv;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(0.0,0.0,0.0,1.0);mv.xy+=position.xy*63.0;gl_Position=projectionMatrix*mv;}`;
 
-const MOON_FRAG = /* glsl */ `uniform vec3 uMoonColor;uniform vec3 uHaloColor;uniform float uOpacity;uniform float uTime;uniform float uStyle;varying vec2 vUv;void main(){vec2 p=(vUv-0.5)*2.0;float d=length(p);float disc=smoothstep(0.40,0.385,length(p-vec2(-0.04,0.0)));float cut=smoothstep(0.37,0.355,length(p-vec2(0.10,0.07)));float moon=disc*(1.0-cut);if(uStyle>0.5){moon=smoothstep(0.40,0.385,d);}float halo=exp(-d*3.2)*(0.30+0.03*sin(uTime*0.25));float ring1=smoothstep(0.012,0.0,abs(d-0.60))*0.20;float ring2=smoothstep(0.010,0.0,abs(d-0.82))*0.10;vec3 col=mix(uHaloColor,uMoonColor,moon);float a=max(moon,halo+ring1+ring2)*uOpacity;if(a<0.003)discard;gl_FragColor=vec4(col,a);}`;
+const MOON_FRAG = /* glsl */ `uniform vec3 uMoonColor;uniform vec3 uHaloColor;uniform float uOpacity;uniform float uTime;uniform float uStyle;varying vec2 vUv;void main(){vec2 p=(vUv-0.5)*2.0;float r=length(p);float disc=smoothstep(0.30,0.285,length(p-vec2(-0.03,0.0)));float cut=smoothstep(0.275,0.26,length(p-vec2(0.075,0.052)));float moon=disc*(1.0-cut);if(uStyle>0.5){moon=smoothstep(0.30,0.285,r);}float halo=smoothstep(0.44,0.08,r)*(0.28+0.03*sin(uTime*0.25));float ring1=smoothstep(0.010,0.0,abs(r-0.34))*0.16;float ring2=smoothstep(0.008,0.0,abs(r-0.40))*0.08;float edge=smoothstep(0.45,0.30,r);vec3 col=mix(uHaloColor,uMoonColor,moon);float a=max(moon,halo+ring1+ring2)*uOpacity*edge;if(r>=0.45||a<0.003)discard;gl_FragColor=vec4(col,a);}`;
 
 const QUAD_VERT = /* glsl */ `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
 
@@ -116,6 +118,7 @@ export class AtlasWebGLScene {
   private glyphTexture: Texture | null = null;
   private moonMat: ShaderMaterial | null = null;
   private moonMesh: Mesh | null = null;
+  private backdropTexture: CanvasTexture | null = null;
   private mistMat: ShaderMaterial | null = null;
   private mountainMats: ShaderMaterial[] = [];
   private dustMat: ShaderMaterial | null = null;
@@ -209,11 +212,37 @@ export class AtlasWebGLScene {
 
   private applySceneBackdrop(): void {
     const { scene: sc } = this.theme;
-    applyCssProps(this.container, {
+    const bgProps = {
       "--mia-bg-top": sc.backgroundTop,
-      "--mia-bg-bottom": sc.backgroundBottom
-    });
+      "--mia-bg-bottom": sc.backgroundBottom,
+      "--mia-slider-accent": this.theme.mode === "light" ? "#3D6A73" : "#9BC4CB"
+    };
+    applyCssProps(this.container, bgProps);
+    const host = this.container.parentElement;
+    if (host) applyCssProps(host, bgProps);
+    this.renderer.setClearColor(new Color(sc.backgroundBottom), 1);
+    this.scene.background = this.buildBackdropTexture(sc.backgroundTop, sc.backgroundBottom);
     this.scene.fog = new FogExp2(new Color(sc.fogColor).getHex(), sc.fogDensity);
+  }
+
+  private buildBackdropTexture(top: string, bottom: string): CanvasTexture {
+    const canvas = createEl("canvas");
+    canvas.width = 2;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, top);
+      grad.addColorStop(1, bottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 2, 256);
+    }
+    this.backdropTexture?.dispose();
+    const tex = new CanvasTexture(canvas);
+    tex.colorSpace = SRGBColorSpace;
+    tex.needsUpdate = true;
+    this.backdropTexture = tex;
+    return tex;
   }
 
   private applyLabelTheme(): void {
@@ -383,10 +412,10 @@ export class AtlasWebGLScene {
     const widthSum = MANSION_WIDTHS.reduce((s, n) => s + n, 0);
     const plane = v2.armillary.plane;
     let g = 0;
-    const addGlyph = (angle: number, cell: number, kind: number): void => {
-      const cx = Math.cos(angle) * 289;
-      const cz = Math.sin(angle) * 289;
-      const cy = this.ringY(289, plane) + 6;
+    const addGlyph = (angle: number, cell: number, kind: number, radius: number): void => {
+      const cx = Math.cos(angle) * radius;
+      const cz = Math.sin(angle) * radius;
+      const cy = this.ringY(radius, plane) + (kind > 0.5 ? 10 : 6);
       const u0 = (cell % 8) / 8;
       const v1 = 1 - Math.floor(cell / 8) / 4;
       const u1 = u0 + 0.125;
@@ -415,12 +444,12 @@ export class AtlasWebGLScene {
     if (v2.armillary.mansionLabels) {
       let acc = 0;
       for (let i = 0; i < 28; i++) {
-        addGlyph(((acc + MANSION_WIDTHS[i] * 0.5) / widthSum) * Math.PI * 2, i, 0);
+        addGlyph(((acc + MANSION_WIDTHS[i] * 0.5) / widthSum) * Math.PI * 2, i, 0, 289);
         acc += MANSION_WIDTHS[i];
       }
     }
     if (v2.armillary.directionLabels) {
-      for (let i = 0; i < 4; i++) addGlyph((i / 4) * Math.PI * 2, 28 + i, 1);
+      for (let i = 0; i < 4; i++) addGlyph((i / 4) * Math.PI * 2, 28 + i, 1, 348);
     }
     const geo = new BufferGeometry();
     geo.setAttribute("position", new BufferAttribute(positions, 3));
@@ -831,7 +860,7 @@ export class AtlasWebGLScene {
         uCutoff: { value: this.cutoffTime },
         uColor: { value: new Color(lTheme.color) },
         uHighlightColor: { value: new Color(lTheme.highlightColor) },
-        uBaseOpacity: { value: lTheme.opacity },
+        uBaseOpacity: { value: curved ? Math.min(0.5, lTheme.opacity * 1.45) : lTheme.opacity },
         uHighlightOpacity: { value: lTheme.highlightOpacity },
         uV2: { value: curved ? 1 : 0 },
         uTime: { value: 0 },
@@ -879,7 +908,7 @@ export class AtlasWebGLScene {
     this.desiredTheta = 0.65;
     this.desiredPhi = 1.18;
     const n = Math.max(10, this.data.nodes.length);
-    this.desiredRadius = Math.min(620, Math.max(260, Math.sqrt(n) * 18 + 140));
+    this.desiredRadius = Math.min(620, Math.max(260, Math.sqrt(n) * 18 + 140)) * 0.82;
     if (immediate) {
       this.target.copy(this.desiredTarget);
       this.theta = this.desiredTheta;
@@ -1078,8 +1107,8 @@ export class AtlasWebGLScene {
     }
     if (this.moonMesh) {
       this.camera.getWorldDirection(this.moonMesh.position).multiplyScalar(420).add(this.camera.position);
-      this.moonMesh.position.y += 108;
-      this.moonMesh.position.x += 46;
+      this.moonMesh.position.y += 152;
+      this.moonMesh.position.x += 176;
     }
     this.celestialGroup?.traverse((obj) => {
       if (obj instanceof Mesh && obj.material === this.mistMat) obj.quaternion.copy(this.camera.quaternion);
@@ -1222,6 +1251,9 @@ export class AtlasWebGLScene {
     this.disposeGraphGeometry();
     this.disposeCelestial();
     this.disposeInkMountains();
+    this.backdropTexture?.dispose();
+    this.backdropTexture = null;
+    this.scene.background = null;
 
     this.renderer.renderLists.dispose();
     this.renderer.dispose();
