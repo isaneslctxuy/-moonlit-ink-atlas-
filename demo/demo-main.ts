@@ -1,3 +1,5 @@
+import "./obsidian-dom-fallback";
+import type {} from "obsidian";
 import { getBuiltinThemes } from "../src/themes";
 import { AtlasWebGLScene } from "../src/webgl-scene";
 import { canvasToPngBytes, renderPosterCanvas } from "../src/poster-exporter";
@@ -26,10 +28,10 @@ if (stage) {
 
   if (themeSelect) {
     for (const t of themes) {
-      const opt = document.createElement("option");
-      opt.value = t.id;
-      opt.textContent = `${t.name.en} · ${t.name.zh}`;
-      themeSelect.appendChild(opt);
+      themeSelect.createEl("option", {
+        value: t.id,
+        text: `${t.name.en} · ${t.name.zh}`
+      });
     }
     themeSelect.addEventListener("change", () => {
       const next = themes.find((t) => t.id === themeSelect.value);
@@ -61,7 +63,7 @@ if (stage) {
 
   const stopPlay = (): void => {
     playing = false;
-    cancelAnimationFrame(raf);
+    window.cancelAnimationFrame(raf);
     if (playBtn) playBtn.textContent = "Replay Timeline";
   };
 
@@ -82,9 +84,9 @@ if (stage) {
       scene.setCutoffTime(cutoff);
       updateLabel();
       if (cutoff >= 1) stopPlay();
-      else raf = requestAnimationFrame(tick);
+      else raf = window.requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    raf = window.requestAnimationFrame(tick);
   });
 
   slider?.addEventListener("input", () => {
@@ -109,11 +111,12 @@ if (stage) {
         });
         const bytes = await canvasToPngBytes(canvas);
         const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `moonlit-ink-atlas-${activeTheme.id}-4k.png`;
+        const a = createEl("a", {
+          href: url,
+          attr: { download: `moonlit-ink-atlas-${activeTheme.id}-4k.png` }
+        });
         a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        window.setTimeout(() => URL.revokeObjectURL(url), 5000);
       } finally {
         exportBtn.textContent = "Export 4K Poster";
       }

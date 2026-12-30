@@ -75,7 +75,7 @@ export async function renderPosterCanvas(
   opts: PosterExportOptions
 ): Promise<HTMLCanvasElement> {
   const { width, height } = POSTER_DIMENSIONS[opts.ratio];
-  const canvas = document.createElement("canvas");
+  const canvas = createEl("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");

@@ -155,6 +155,10 @@ export interface SceneOptions {
   showLinks: boolean;
 }
 
+function applyCssProps(el: HTMLElement, props: Record<string, string>): void {
+  el.setCssProps(props);
+}
+
 export class AtlasWebGLScene {
   private container: HTMLElement;
   private labelLayer: HTMLElement;
@@ -219,8 +223,7 @@ export class AtlasWebGLScene {
     this.options = options;
     this.callbacks = callbacks;
 
-    const canvas = document.createElement("canvas");
-    canvas.className = "mia-canvas";
+    const canvas = this.container.createEl("canvas", { cls: "mia-canvas" });
     const gl = canvas.getContext("webgl2", {
       antialias: !options.lowPowerMode,
       alpha: true,
@@ -237,17 +240,15 @@ export class AtlasWebGLScene {
       alpha: true
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.lowPowerMode ? 1.25 : 2));
-    this.container.appendChild(canvas);
 
-    this.labelLayer = document.createElement("div");
-    this.labelLayer.className = "mia-label-layer";
-    this.container.appendChild(this.labelLayer);
+    this.labelLayer = this.container.createEl("div", { cls: "mia-label-layer" });
 
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(48, 1, 1, 4000);
 
     this.computeTopHubs();
     this.applySceneBackdrop();
+    this.applyLabelTheme();
     this.buildCelestialAndDust();
     this.buildGraphGeometry();
     this.resetCamera(true);
@@ -264,8 +265,25 @@ export class AtlasWebGLScene {
 
   private applySceneBackdrop(): void {
     const { scene: sc } = this.theme;
-    this.container.style.background = `linear-gradient(180deg, ${sc.backgroundTop} 0%, ${sc.backgroundBottom} 100%)`;
+    applyCssProps(this.container, {
+      "--mia-bg-top": sc.backgroundTop,
+      "--mia-bg-bottom": sc.backgroundBottom
+    });
     this.scene.fog = new FogExp2(new Color(sc.fogColor).getHex(), sc.fogDensity);
+  }
+
+  private applyLabelTheme(): void {
+    const { labels } = this.theme;
+    const fontStack =
+      labels.fontFamily === "serif"
+        ? "Georgia, 'Songti SC', 'Noto Serif CJK SC', serif"
+        : "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    applyCssProps(this.labelLayer, {
+      "--mia-label-color": labels.textColor,
+      "--mia-label-bg": labels.pillBg,
+      "--mia-label-border": labels.pillBorder,
+      "--mia-label-font": fontStack
+    });
   }
 
   private disposeCelestial(): void {
@@ -579,6 +597,7 @@ export class AtlasWebGLScene {
   public setTheme(theme: AtlasTheme): void {
     this.theme = theme;
     this.applySceneBackdrop();
+    this.applyLabelTheme();
     this.buildCelestialAndDust();
     this.buildGraphGeometry();
     this.updateHighlights();
@@ -715,7 +734,7 @@ export class AtlasWebGLScene {
       const idx = this.pickNodeAtScreen(e.clientX, e.clientY);
       if (idx !== this.hoveredIndex) {
         this.hoveredIndex = idx;
-        el.style.cursor = idx >= 0 ? "pointer" : "grab";
+        el.classList.toggle("is-hover-node", idx >= 0);
         this.updateHighlights();
         this.callbacks.onHoverNode?.(idx >= 0 ? this.data.nodes[idx] : null);
       }
@@ -811,11 +830,6 @@ export class AtlasWebGLScene {
     }
 
     const proj = new Vector3();
-    const { labels } = this.theme;
-    const fontStack =
-      labels.fontFamily === "serif"
-        ? "Georgia, 'Songti SC', 'Noto Serif CJK SC', serif"
-        : "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
     for (const idx of wanted) {
       const node = this.data.nodes[idx];
@@ -823,24 +837,19 @@ export class AtlasWebGLScene {
       proj.set(node.x, node.y, node.z).project(this.camera);
       let el = this.labelEls.get(idx);
       if (proj.z < -1 || proj.z > 1) {
-        if (el) el.style.display = "none";
+        if (el) el.classList.add("is-offscreen");
         continue;
       }
       if (!el) {
-        el = document.createElement("div");
-        el.className = "mia-node-label";
-        el.textContent = node.title;
-        el.style.color = labels.textColor;
-        el.style.background = labels.pillBg;
-        el.style.borderColor = labels.pillBorder;
-        el.style.fontFamily = fontStack;
-        this.labelLayer.appendChild(el);
+        el = this.labelLayer.createEl("div", { cls: "mia-node-label", text: node.title });
         this.labelEls.set(idx, el);
       }
       const sx = (proj.x * 0.5 + 0.5) * w;
       const sy = (-proj.y * 0.5 + 0.5) * h;
-      el.style.display = "block";
-      el.style.transform = `translate3d(${sx.toFixed(1)}px, ${(sy - 14).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      el.classList.remove("is-offscreen");
+      applyCssProps(el, {
+        transform: `translate3d(${sx.toFixed(1)}px, ${(sy - 14).toFixed(1)}px, 0) translate(-50%, -100%)`
+      });
       el.classList.toggle("is-active", idx === this.hoveredIndex || idx === this.selectedIndex);
     }
   }
@@ -848,7 +857,7 @@ export class AtlasWebGLScene {
   private startLoop(): void {
     const tick = (): void => {
       if (this.disposed) return;
-      this.rafId = requestAnimationFrame(tick);
+      this.rafId = window.requestAnimationFrame(tick);
 
       // Gentle ambient rotation when idle
       if (!this.isDragging && this.selectedIndex < 0 && !this.options.lowPowerMode) {
@@ -865,7 +874,7 @@ export class AtlasWebGLScene {
       this.renderer.render(this.scene, this.camera);
       this.updateLabels();
     };
-    this.rafId = requestAnimationFrame(tick);
+    this.rafId = window.requestAnimationFrame(tick);
   }
 
   /**
@@ -889,7 +898,7 @@ export class AtlasWebGLScene {
 
     this.renderer.render(this.scene, this.camera);
 
-    const out = document.createElement("canvas");
+    const out = createEl("canvas");
     out.width = width;
     out.height = height;
     const ctx = out.getContext("2d");
@@ -913,7 +922,7 @@ export class AtlasWebGLScene {
   public dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    cancelAnimationFrame(this.rafId);
+    window.cancelAnimationFrame(this.rafId);
 
     for (const off of this.boundListeners) off();
     this.boundListeners = [];

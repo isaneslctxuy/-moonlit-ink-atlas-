@@ -8,7 +8,7 @@ const built = await esbuild.build({
   stdin: {
     contents: `
       export { validateTheme, getBuiltinThemes } from "./src/themes.ts";
-      export { inspectThemePackZip } from "./src/zip-importer.ts";
+      export { inspectThemePackZip } from "./src/zip-inspect.ts";
       export { computeGraphLayout } from "./src/layout-engine.ts";
     `,
     resolveDir: process.cwd(),
