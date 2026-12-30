@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "free-xuan-paper",
+  "name": "Daylight Xuan Paper",
+  "nameZh": "日间宣纸素笺",
+  "mode": "light",
+  "description": "Warm Xuan-paper canvas with layered pine-soot ink washes for daylight vaults.",
+  "descriptionZh": "暖白宣纸与浓淡松烟墨脉，专为浅色模式打造的清雅知识图谱。",
+  "palette": {
+    "bgTop": "#FAF6EE",
+    "bgBottom": "#EFE6D5",
+    "fogColor": "#F6F1E7",
+    "fogDensity": 0.0022,
+    "nodePrimary": "#2C3A47",
+    "nodeSecondary": "#6F7F8A",
+    "nodeHub": "#17212B",
+    "nodeHighlight": "#3D6A73",
+    "clusterPalette": [
+      "#2C3A47",
+      "#48636E",
+      "#5E7B78",
+      "#6C7A6B",
+      "#5B6A82"
+    ],
+    "edgeColor": "#7E8D96",
+    "edgeOpacity": 0.26,
+    "edgeHighlight": "#2C3A47",
+    "dustColor": "#9BA6AD",
+    "dustOpacity": 0.26,
+    "orbitRingColor": "#93A0A8",
+    "orbitRingOpacity": 0.18,
+    "labelColor": "#1E2933",
+    "labelBg": "rgba(246, 241, 231, 0.88)",
+    "hudText": "#1E2933",
+    "hudSurface": "rgba(250, 246, 238, 0.86)",
+    "hudBorder": "rgba(44, 58, 71, 0.18)",
+    "hudAccent": "#3D6A73"
+  },
+  "atmosphere": {
+    "style": "xuan-ink",
+    "layoutShape": "mountain-scroll",
+    "paperGrain": 0.35,
+    "inkHalo": 0.55,
+    "showCelestialRings": true,
+    "showHorizonMist": true,
+    "nodeScale": 1.0,
+    "dustDensity": 0.38
+  },
+  "poster": {
+    "frameStyle": "xuan-scroll",
+    "matColor": "#F6F1E7",
+    "borderColor": "#B4AA9A",
+    "innerRuleColor": "#D5CCBD",
+    "titleColor": "#1E2933",
+    "subtitleColor": "#606F7A",
+    "titleFontFamily": "Georgia, 'Songti SC', 'Noto Serif CJK SC', serif",
+    "sealText": "宣纸",
+    "sealColor": "#5E7278",
+    "showCornerOrnaments": true
+  }
+}
