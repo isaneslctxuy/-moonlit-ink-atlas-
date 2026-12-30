@@ -34,7 +34,7 @@ export default class MoonlitInkAtlasPlugin extends Plugin {
         if (view) {
           view.openPosterModal();
         } else {
-          new Notice("Open the Moonlit Ink Atlas 3D graph view first.");
+          new Notice("Open the Moonlit Ink Atlas graph first.");
         }
       }
     });
@@ -57,10 +57,7 @@ export default class MoonlitInkAtlasPlugin extends Plugin {
     this.addSettingTab(new MoonlitAtlasSettingTab(this.app, this));
   }
 
-  onunload(): void {
-    // Obsidian detaches registered views automatically, triggering MoonlitAtlasView.onClose()
-    // which disposes the WebGLRenderer, geometries, materials, textures, and animation loop.
-  }
+  onunload(): void {}
 
   private getOpenAtlasView(): MoonlitAtlasView | null {
     const leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_MOONLIT_ATLAS);

@@ -23,7 +23,8 @@ if (stage) {
     lowPowerMode: false,
     showHubLabels: true,
     maxHubLabels: 16,
-    showLinks: true
+    showLinks: true,
+    guofengV2Atmosphere: true
   });
 
   if (themeSelect) {
@@ -107,7 +108,9 @@ if (stage) {
           showStats: true,
           includeCredit: Boolean(creditCheck?.checked),
           outputFolder: "",
-          lang: "en"
+          lang: "en",
+          mounting: "theme-default",
+          applyV2Mounting: true
         });
         const bytes = await canvasToPngBytes(canvas);
         const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));

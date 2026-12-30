@@ -20,7 +20,7 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Interface language")
-      .setDesc("Choose English, Simplified Chinese, or match Obsidian's locale automatically.")
+      .setDesc("English, Simplified Chinese, or match Obsidian automatically.")
       .addDropdown((dd) => {
         dd.addOption("auto", "Auto");
         dd.addOption("en", "English");
@@ -34,7 +34,7 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Low-power rendering")
-      .setDesc("Reduces pixel ratio, dust particle count, and idle rotation for integrated GPUs.")
+      .setDesc("Lower pixel ratio, particles, and idle rotation.")
       .addToggle((tg) => {
         tg.setValue(this.plugin.settings.lowPowerMode);
         tg.onChange((val) => {
@@ -45,12 +45,24 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Show hub note labels")
-      .setDesc("Display floating titles on the highest-degree hub notes.")
+      .setDesc("Show titles on the highest-degree hub notes.")
       .addToggle((tg) => {
         tg.setValue(this.plugin.settings.showHubLabels);
         tg.onChange((val) => {
           this.plugin.settings.showHubLabels = val;
           void this.plugin.saveSettings();
+        });
+      });
+
+    new Setting(containerEl)
+      .setName("Guofeng v2 atmosphere")
+      .setDesc("Armillary, mountains, curved links. Off keeps v1.")
+      .addToggle((tg) => {
+        tg.setValue(this.plugin.settings.guofengV2Atmosphere);
+        tg.onChange((val) => {
+          this.plugin.settings.guofengV2Atmosphere = val;
+          void this.plugin.saveSettings();
+          void this.plugin.refreshOpenViews();
         });
       });
 
@@ -66,7 +78,7 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Excluded folders")
-      .setDesc("Comma-separated folder prefixes omitted from the 3D graph.")
+      .setDesc("Comma-separated folders omitted from the 3D graph.")
       .addText((t) => {
         t.setValue(this.plugin.settings.excludedFolders.join(", "));
         t.onChange((val) => {
@@ -82,7 +94,7 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Vault themes folder")
-      .setDesc("Local vault folder where imported theme packs are stored.")
+      .setDesc("Vault folder for imported theme packs.")
       .addText((t) => {
         t.setValue(this.plugin.settings.themesFolder);
         t.onChange((val) => {
@@ -93,7 +105,7 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Import theme pack (.zip)")
-      .setDesc("Import an offline theme pack ZIP into your vault themes folder.")
+      .setDesc("Import an offline theme pack ZIP into the vault.")
       .addButton((btn) => {
         btn.setButtonText("Choose ZIP file").onClick(() => {
           const input = createEl("input", {
@@ -126,7 +138,7 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Default poster folder")
-      .setDesc("Vault folder where exported 4K PNG posters are saved.")
+      .setDesc("Vault folder for exported 4K PNG posters.")
       .addText((t) => {
         t.setValue(this.plugin.settings.posterOutputFolder);
         t.onChange((val) => {
@@ -136,8 +148,19 @@ export class MoonlitAtlasSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("Include corner attribution by default")
-      .setDesc("Optional subtle corner credit on exported posters (off by default).")
+      .setName("Apply v2 mounting to posters")
+      .setDesc("Museum mounting for built-ins. Imported themes keep classic frames.")
+      .addToggle((tg) => {
+        tg.setValue(this.plugin.settings.applyV2Mounting);
+        tg.onChange((val) => {
+          this.plugin.settings.applyV2Mounting = val;
+          void this.plugin.saveSettings();
+        });
+      });
+
+    new Setting(containerEl)
+      .setName("Include poster credit")
+      .setDesc("Corner credit and theme seal. Off by default.")
       .addToggle((tg) => {
         tg.setValue(this.plugin.settings.includePosterCredit);
         tg.onChange((val) => {

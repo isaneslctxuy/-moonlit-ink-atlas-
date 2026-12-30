@@ -44,7 +44,18 @@
     "showCelestialRings": true,
     "showHorizonMist": true,
     "nodeScale": 1.0,
-    "dustDensity": 0.38
+    "dustDensity": 0.38,
+    "v2": {
+      "enabled": true,
+      "armillary": { "enabled": false, "mansionLabels": false, "directionLabels": false, "plane": "floor" },
+      "silverMoon": false,
+      "cloudMist": { "enabled": false, "opacity": 0.35 },
+      "mountains": { "enabled": true, "layers": 4, "parallax": 1.0, "mistBands": true },
+      "nodes": { "tiered": true },
+      "links": { "curved": true, "bend": 0.10, "segments": 8 },
+      "ripple": { "enabled": true, "span": 0.05 },
+      "particles": { "kind": "mist", "density": 0.28 }
+    }
   },
   "poster": {
     "frameStyle": "xuan-scroll",
@@ -56,6 +67,11 @@
     "titleFontFamily": "Georgia, 'Songti SC', 'Noto Serif CJK SC', serif",
     "sealText": "宣纸",
     "sealColor": "#5E7278",
-    "showCornerOrnaments": true
+    "showCornerOrnaments": true,
+    "v2": {
+      "mounting": "handscroll-geshui",
+      "colophonCalendar": "both",
+      "sealFollowsCreditToggle": true
+    }
   }
 }
