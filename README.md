@@ -63,7 +63,7 @@ Ganzhi year labels on v2 posters use a simplified calendar: the stem-branch year
 
 ![Preview of the 10 optional Pro themes for Moonlit Ink Atlas](https://raw.githubusercontent.com/isaneslctxuy/-moonlit-ink-atlas-/main/docs/images/pro-themes-preview-grid.png)
 
-**Get Moonlit Ink Atlas Pro Theme & Poster Pack (v1) on Creem:** `https://www.creem.io/product/prod_4FQa4o9WFltkkajAH1IoW`
+**Get Moonlit Ink Atlas Pro Theme & Poster Pack on Creem:** `https://www.creem.io/product/prod_4FQa4o9WFltkkajAH1IoW`
 
 ### Included Pro themes
 
