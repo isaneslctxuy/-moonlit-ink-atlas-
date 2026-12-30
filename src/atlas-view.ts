@@ -78,7 +78,8 @@ export class MoonlitAtlasView extends ItemView {
           lowPowerMode: this.plugin.settings.lowPowerMode,
           showHubLabels: this.plugin.settings.showHubLabels,
           maxHubLabels: this.plugin.settings.maxHubLabels,
-          showLinks: this.plugin.settings.showLinksByDefault
+          showLinks: this.plugin.settings.showLinksByDefault,
+          guofengV2Atmosphere: this.plugin.settings.guofengV2Atmosphere
         },
         {
           onSelectNode: (node) => {
@@ -184,6 +185,12 @@ export class MoonlitAtlasView extends ItemView {
   public async refreshThemes(): Promise<void> {
     this.themes = await this.plugin.getThemes();
     this.populateThemeSelect(resolveLang(this.plugin.settings.language));
+    if (this.activeTheme && this.webglScene) {
+      const next = this.themes.find((t) => t.id === this.activeTheme?.id) ?? this.activeTheme;
+      this.activeTheme = next;
+      this.webglScene.setGuofengV2Atmosphere(this.plugin.settings.guofengV2Atmosphere);
+      this.webglScene.setTheme(next);
+    }
   }
 
   private populateThemeSelect(lang: "en" | "zh"): void {

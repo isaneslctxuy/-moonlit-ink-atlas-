@@ -25,6 +25,12 @@ export interface UiStrings {
   posterStatsLabel: string;
   posterCreditLabel: string;
   posterCreditDesc: string;
+  posterMountingLabel: string;
+  posterMountingTheme: string;
+  posterMountingHandscroll: string;
+  posterMountingCeladon: string;
+  posterMountingStele: string;
+  posterMountingClassic: string;
   posterFolderLabel: string;
   posterExportBtn: string;
   posterExporting: string;
@@ -53,20 +59,26 @@ const EN: UiStrings = {
   folderLabel: "Folder",
   dateLabel: "Date",
   webglFallbackTitle: "WebGL 2 unavailable",
-  webglFallbackDesc: "Showing searchable note list fallback. Enable hardware acceleration for the 3D view.",
-  posterModalTitle: "Export 4K knowledge graph poster",
+  webglFallbackDesc: "Searchable note list fallback. Enable hardware acceleration for 3D.",
+  posterModalTitle: "Export 4K graph poster",
   posterRatio: "Aspect ratio",
-  posterTitleLabel: "Poster title",
-  posterStatsLabel: "Show vault statistics",
+  posterTitleLabel: "Title",
+  posterStatsLabel: "Show vault stats",
   posterCreditLabel: "Include corner attribution",
-  posterCreditDesc: "Optional subtle 'Moonlit Ink Atlas' credit in the bottom-right corner.",
-  posterFolderLabel: "Vault output folder",
-  posterExportBtn: "Export 4K PNG",
+  posterCreditDesc: "Corner credit and seal. Off by default.",
+  posterMountingLabel: "Mounting style",
+  posterMountingTheme: "Theme default",
+  posterMountingHandscroll: "Handscroll brocade",
+  posterMountingCeladon: "Song celadon crackle",
+  posterMountingStele: "Ink-rubbing stele",
+  posterMountingClassic: "Classic v1 frame",
+  posterFolderLabel: "Output folder",
+  posterExportBtn: "Export PNG",
   posterExporting: "Rendering 4K poster...",
   posterSaved: "Saved 4K poster to",
   importSuccess: "Imported themes",
   importFailed: "Theme pack import failed",
-  noNotesFound: "No Markdown notes found in this vault.",
+  noNotesFound: "No Markdown notes found.",
   timelineAll: "Full vault"
 };
 
@@ -88,13 +100,19 @@ const ZH: UiStrings = {
   folderLabel: "目录",
   dateLabel: "日期",
   webglFallbackTitle: "WebGL 2 不可用",
-  webglFallbackDesc: "已自动降级为可搜索笔记列表。开启硬件加速后可使用 3D 图谱视图。",
-  posterModalTitle: "导出 4K 知识图谱海报",
+  webglFallbackDesc: "已降级为可搜索笔记列表。开启硬件加速后可使用 3D 视图。",
+  posterModalTitle: "导出 4K 图谱海报",
   posterRatio: "画面比例",
   posterTitleLabel: "海报题名",
   posterStatsLabel: "显示知识库统计",
   posterCreditLabel: "显示角落出处落款",
-  posterCreditDesc: "可选开关，默认关闭；开启后在右下角附极简 Moonlit Ink Atlas 落款。",
+  posterCreditDesc: "添加落款与印章，默认关闭。",
+  posterMountingLabel: "装裱形制",
+  posterMountingTheme: "跟随主题",
+  posterMountingHandscroll: "手卷绫边",
+  posterMountingCeladon: "宋瓷天青",
+  posterMountingStele: "乌金碑拓",
+  posterMountingClassic: "经典边框",
   posterFolderLabel: "库内保存目录",
   posterExportBtn: "导出 4K PNG",
   posterExporting: "正在渲染 4K 海报...",

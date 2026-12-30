@@ -33,10 +33,6 @@ function isUnsafePath(rawPath: string): string | null {
   return null;
 }
 
-/**
- * Pure ZIP parser & security validator.
- * Supports `<theme-id>/theme.json` + `<theme-id>/overlay.png` (and optional top-level wrapper folder).
- */
 export function inspectThemePackZip(zipBytes: Uint8Array): ZipImportPlan {
   const entries = unzipSync(zipBytes);
   const names = Object.keys(entries);
@@ -100,7 +96,7 @@ export function inspectThemePackZip(zipBytes: Uint8Array): ZipImportPlan {
       try {
         const text = decoder.decode(bytes);
         const parsed: unknown = JSON.parse(text);
-        const check = validateTheme(parsed);
+        const check = validateTheme(parsed, { source: "vault" });
         if (!check.ok) {
           plan.rejected.push({ path: rel, reason: check.error });
           continue;

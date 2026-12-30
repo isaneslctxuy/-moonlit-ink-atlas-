@@ -56,7 +56,7 @@ export async function loadAllThemes(app: App, themesFolder: string): Promise<Atl
     try {
       const text = await app.vault.read(file);
       const parsed: unknown = JSON.parse(text);
-      const check = validateTheme(parsed);
+      const check = validateTheme(parsed, { source: "vault" });
       if (!check.ok) continue;
       const themeDir = file.path.includes("/") ? file.path.slice(0, file.path.lastIndexOf("/")) : rootPrefix;
       const theme: AtlasTheme = { ...check.theme, source: "vault" };
@@ -64,7 +64,6 @@ export async function loadAllThemes(app: App, themesFolder: string): Promise<Atl
       theme.resolvedPaperTextureUrl = await resolveVaultTexture(app, themeDir, rootPrefix, theme.poster.paperTexture);
       map.set(theme.id, theme);
     } catch {
-      // Skip malformed JSON files gracefully
     }
   }
 

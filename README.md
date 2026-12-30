@@ -11,9 +11,9 @@ Moonlit Ink Atlas turns your Obsidian notes and their links into an offline WebG
 ## Features
 
 - **3D vault graph:** Explore your notes and the links between them in three dimensions. Labels appear for the most connected notes and for the note you hover over. Search for a note with **Find note...**, or select a note to preview it and open it with **Open note**. Desktop only; requires Obsidian 1.8.0 or later and WebGL 2. If WebGL 2 is unavailable, the plugin shows a fallback list instead.
-- **Two built-in free themes:** **Daylight Xuan Paper** (日间宣纸素笺) is a light ink-wash theme on warm paper, and **Moonlit Ink Blue** (夜间银月墨青) is the default dark theme with a silver moon and celestial rings.
+- **Two built-in free themes:** **Daylight Xuan Paper** (日间宣纸素笺) is a light Song-painting ink-mountain theme on warm paper, and **Moonlit Ink Blue** (夜间银月墨青) is the default dark theme with a silver crescent moon and armillary star-chart. Turn off **Guofeng v2 atmosphere** in settings to keep the original v1 scene.
 - **Timeline replay:** Watch your vault grow over time as the graph unfolds like a painted scroll. Each note uses its `date`, `created`, or `created_at` frontmatter date, falling back to the file's creation time.
-- **4K export:** Save the current view as a PNG poster or wallpaper directly into your vault: 16:9 (3840×2160), 3:4 (2400×3200), or 1:1 (2880×2880). Corner attribution is an **optional toggle** and is off by default; the plugin never adds a forced watermark.
+- **4K export:** Save the current view as a PNG poster or wallpaper directly into your vault: 16:9 (3840×2160), 3:4 (2400×3200), or 1:1 (2880×2880). Built-in themes can use museum mounting styles (handscroll brocade, Song celadon crackle, ink-rubbing stele) or the classic v1 frame. Corner attribution and the theme seal are an **optional toggle** and are off by default; the plugin never adds a forced watermark.
 - **Local theme import:** Import a `.zip` theme pack from Settings or from the graph view without unzipping it first.
 - **Bilingual interface:** The graph view is available in English and Simplified Chinese. Choose **Auto**, **English**, or **简体中文** under **Settings → Moonlit Ink Atlas → Interface language**.
 
@@ -35,7 +35,7 @@ Moonlit Ink Atlas turns your Obsidian notes and their links into an offline WebG
 1. Open the command palette and run **Moonlit Ink Atlas: Open 3D graph**, or select the **Open Moonlit Ink Atlas 3D graph** compass icon in the left ribbon.
 2. Choose **Daylight Xuan Paper** or **Moonlit Ink Blue** from the theme dropdown in the graph view.
 3. Select **Timeline**, then **Play** to replay how your vault grew. Use the slider to jump to a point in time.
-4. Select **4K Poster**, or run **Moonlit Ink Atlas: Export 4K graph poster**. In the **Export 4K knowledge graph poster** dialog, choose an **Aspect ratio** and set the **Poster title**, then select **Export 4K PNG**. The plugin saves the image to `Atlas Posters/` in your vault by default. Turn on **Include corner attribution** only if you want a small Moonlit Ink Atlas credit in the corner.
+4. Select **4K Poster**, or run **Moonlit Ink Atlas: Export 4K graph poster**. In the **Export 4K knowledge graph poster** dialog, choose an **Aspect ratio**, **Mounting style**, and **Poster title**, then select **Export 4K PNG**. The plugin saves the image to `Atlas Posters/` in your vault by default. Turn on **Include corner attribution** only if you want the Moonlit Ink Atlas credit and theme seal.
 
 Check the exported image before sharing it publicly: labels in the poster may show note titles from your vault.
 
@@ -43,9 +43,11 @@ Check the exported image before sharing it publicly: labels in the poster may sh
 
 Open **Settings → Moonlit Ink Atlas**:
 
-- **Appearance:** **Interface language**, **Low-power rendering**, **Show hub note labels**, **Show backlink edges by default**, and **Excluded folders**.
-- **Themes:** **Vault themes folder** (default `moonlit-ink-atlas-themes/`) and **Import theme pack (.zip)**.
-- **Poster export:** **Default poster folder** (default `Atlas Posters/`) and **Include corner attribution by default** (off by default).
+- **Appearance:** **Interface language**, **Low-power rendering**, **Guofeng v2 atmosphere**, **Show hub note labels**, **Show backlink edges by default**, and **Excluded folders**.
+- **Themes:** **Vault themes folder** (default `moonlit-ink-atlas-themes/`) and **Import theme pack (.zip)**. Imported v1 Pro themes keep their original scene and classic poster frame until you choose a mounting style in the poster dialog.
+- **Poster export:** **Default poster folder** (default `Atlas Posters/`), **Apply v2 mounting to posters**, and **Include poster credit** (off by default; also controls the seal).
+
+Ganzhi year labels on v2 posters use a simplified calendar: the stem-branch year follows the Gregorian year, and the season month is 冬月 for November–January, 春月 for February–April, 夏月 for May–July, and 秋月 for August–October. The traditional 立春 year boundary is not applied.
 
 ## Free Plugin vs Optional Pro Theme & Poster Frame Pack ($12)
 

@@ -44,7 +44,18 @@
     "showCelestialRings": true,
     "showHorizonMist": true,
     "nodeScale": 1.0,
-    "dustDensity": 0.55
+    "dustDensity": 0.55,
+    "v2": {
+      "enabled": true,
+      "armillary": { "enabled": true, "mansionLabels": true, "directionLabels": true, "plane": "floor" },
+      "silverMoon": true,
+      "cloudMist": { "enabled": true, "opacity": 0.5 },
+      "mountains": { "enabled": false, "layers": 4, "parallax": 1.0, "mistBands": true },
+      "nodes": { "tiered": true },
+      "links": { "curved": true, "bend": 0.10, "segments": 8 },
+      "ripple": { "enabled": true, "span": 0.05 },
+      "particles": { "kind": "dust", "density": 0.5 }
+    }
   },
   "poster": {
     "frameStyle": "celestial-chart",
@@ -56,6 +67,11 @@
     "titleFontFamily": "Georgia, 'Songti SC', 'Noto Serif CJK SC', serif",
     "sealText": "月映",
     "sealColor": "#5F788C",
-    "showCornerOrnaments": true
+    "showCornerOrnaments": true,
+    "v2": {
+      "mounting": "stele-rubbing",
+      "colophonCalendar": "both",
+      "sealFollowsCreditToggle": true
+    }
   }
 }

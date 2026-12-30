@@ -1,6 +1,13 @@
 import { Modal, Notice, Setting, normalizePath } from "obsidian";
 import type { App } from "obsidian";
-import type { AtlasSettings, AtlasTheme, GraphData, PosterExportOptions, PosterRatio } from "./types";
+import type {
+  AtlasSettings,
+  AtlasTheme,
+  GraphData,
+  PosterExportOptions,
+  PosterMountingChoice,
+  PosterRatio
+} from "./types";
 import type { AtlasWebGLScene } from "./webgl-scene";
 import { canvasToPngBytes, renderPosterCanvas } from "./poster-exporter";
 import { getStrings } from "./i18n";
@@ -47,7 +54,9 @@ export class PosterExportModal extends Modal {
       showStats: this.theme.poster.colophon.showStats,
       includeCredit: this.settings.includePosterCredit && this.theme.poster.colophon.creditToggleable,
       outputFolder: this.settings.posterOutputFolder,
-      lang: this.lang
+      lang: this.lang,
+      mounting: "theme-default",
+      applyV2Mounting: this.settings.applyV2Mounting
     };
 
     new Setting(contentEl).setName(s.posterRatio).addDropdown((dd) => {
@@ -57,6 +66,18 @@ export class PosterExportModal extends Modal {
       dd.setValue(opts.ratio);
       dd.onChange((val) => {
         opts.ratio = val as PosterRatio;
+      });
+    });
+
+    new Setting(contentEl).setName(s.posterMountingLabel).addDropdown((dd) => {
+      dd.addOption("theme-default", s.posterMountingTheme);
+      dd.addOption("handscroll-geshui", s.posterMountingHandscroll);
+      dd.addOption("celadon-crackle", s.posterMountingCeladon);
+      dd.addOption("stele-rubbing", s.posterMountingStele);
+      dd.addOption("v1", s.posterMountingClassic);
+      dd.setValue(opts.mounting ?? "theme-default");
+      dd.onChange((val) => {
+        opts.mounting = val as PosterMountingChoice;
       });
     });
 

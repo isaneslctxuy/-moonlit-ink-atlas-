@@ -6,6 +6,24 @@ export type LabelFontFamily = "serif" | "sans";
 export type PosterFrameStyle = "double-hairline" | "scroll-margin" | "stele-border" | "minimal-plate";
 export type PosterRatio = "16:9" | "3:4" | "1:1";
 export type UiLanguage = "auto" | "en" | "zh";
+export type ThemeSource = "built-in" | "vault";
+export type ArmillaryPlane = "floor" | "dome";
+export type ParticleKind = "dust" | "snow" | "mist" | "tide-spark" | "none";
+export type PosterMounting = "v1" | "handscroll-geshui" | "celadon-crackle" | "stele-rubbing";
+export type PosterMountingChoice = "theme-default" | PosterMounting;
+export type ColophonCalendar = "gregorian" | "ganzhi" | "both";
+
+export interface ThemeV2Atmosphere {
+  enabled: boolean;
+  armillary: { enabled: boolean; mansionLabels: boolean; directionLabels: boolean; plane: ArmillaryPlane };
+  silverMoon: boolean;
+  cloudMist: { enabled: boolean; opacity: number };
+  mountains: { enabled: boolean; layers: number; parallax: number; mistBands: boolean };
+  nodesTiered: boolean;
+  links: { curved: boolean; bend: number; segments: 4 | 8 };
+  ripple: { enabled: boolean; span: number };
+  particles: { kind: ParticleKind; density: number };
+}
 
 export interface LocalizedText {
   en: string;
@@ -95,11 +113,18 @@ export interface AtlasTheme {
       creditToggleable: boolean;
       showCreditByDefault: boolean;
     };
+    /** Optional v2 mounting; "v1" keeps the classic frame. */
+    mounting?: PosterMounting;
+    colophonCalendar?: ColophonCalendar;
+    sealText?: string;
+    sealColor?: string;
   };
   /** Runtime-resolved data URLs for optional local Vault textures */
   resolvedBgTextureUrl?: string | null;
   resolvedPaperTextureUrl?: string | null;
-  source?: "built-in" | "vault";
+  source?: ThemeSource;
+  /** Normalized optional v2 atmosphere; always filled after validateTheme(). */
+  v2?: ThemeV2Atmosphere;
 }
 
 export interface GraphNode {
@@ -146,6 +171,8 @@ export interface AtlasSettings {
   maxHubLabels: number;
   showLinksByDefault: boolean;
   includePosterCredit: boolean;
+  guofengV2Atmosphere: boolean;
+  applyV2Mounting: boolean;
 }
 
 export const DEFAULT_SETTINGS: AtlasSettings = {
@@ -158,7 +185,9 @@ export const DEFAULT_SETTINGS: AtlasSettings = {
   showHubLabels: true,
   maxHubLabels: 18,
   showLinksByDefault: true,
-  includePosterCredit: false
+  includePosterCredit: false,
+  guofengV2Atmosphere: true,
+  applyV2Mounting: true
 };
 
 export interface PosterExportOptions {
@@ -169,4 +198,6 @@ export interface PosterExportOptions {
   includeCredit: boolean;
   outputFolder: string;
   lang: "en" | "zh";
+  mounting?: PosterMountingChoice;
+  applyV2Mounting?: boolean;
 }
