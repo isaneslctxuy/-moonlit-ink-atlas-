@@ -4,6 +4,7 @@ import { getBuiltinThemes } from "../src/themes";
 import { AtlasWebGLScene } from "../src/webgl-scene";
 import { canvasToPngBytes, renderPosterCanvas } from "../src/poster-exporter";
 import { buildDemoVault } from "./demo-data";
+import type { AtlasTheme } from "../src/types";
 
 const stage = document.getElementById("stage");
 const themeSelect = document.getElementById("theme-select") as HTMLSelectElement | null;
@@ -14,10 +15,29 @@ const timelineLabel = document.getElementById("timeline-label");
 const exportBtn = document.getElementById("export-btn");
 const creditCheck = document.getElementById("credit-check") as HTMLInputElement | null;
 
+function applyDemoTheme(theme: AtlasTheme): void {
+  const props = {
+    "--mia-bg-top": theme.scene.backgroundTop,
+    "--mia-bg-bottom": theme.scene.backgroundBottom,
+    "--mia-text": theme.labels.textColor,
+    "--mia-muted": theme.labels.mutedColor,
+    "--mia-surface": theme.labels.pillBg,
+    "--mia-border": theme.labels.pillBorder,
+    "--mia-accent": theme.poster.accentColor,
+    "--mia-slider-accent": theme.mode === "light" ? "#3D6A73" : "#9BC4CB"
+  };
+  document.documentElement.setCssProps(props);
+  document.body.setCssProps(props);
+  document.body.classList.toggle("is-light", theme.mode === "light");
+  document.body.classList.toggle("is-dark", theme.mode === "dark");
+  if (stage) stage.setCssProps(props);
+}
+
 if (stage) {
   const data = buildDemoVault();
   const themes = getBuiltinThemes();
   let activeTheme = themes[0];
+  applyDemoTheme(activeTheme);
 
   const scene = new AtlasWebGLScene(stage, data, activeTheme, {
     lowPowerMode: false,
@@ -38,6 +58,7 @@ if (stage) {
       const next = themes.find((t) => t.id === themeSelect.value);
       if (next) {
         activeTheme = next;
+        applyDemoTheme(next);
         scene.setTheme(next);
       }
     });

@@ -106,8 +106,17 @@ export class MoonlitAtlasView extends ItemView {
       "--mia-muted": theme.labels.mutedColor,
       "--mia-surface": theme.labels.pillBg,
       "--mia-border": theme.labels.pillBorder,
-      "--mia-accent": theme.poster.accentColor
+      "--mia-accent": theme.poster.accentColor,
+      "--mia-bg-top": theme.scene.backgroundTop,
+      "--mia-bg-bottom": theme.scene.backgroundBottom,
+      "--mia-slider-accent": theme.mode === "light" ? "#3D6A73" : "#9BC4CB"
     });
+    if (this.stageEl) {
+      this.stageEl.setCssProps({
+        "--mia-bg-top": theme.scene.backgroundTop,
+        "--mia-bg-bottom": theme.scene.backgroundBottom
+      });
+    }
   }
 
   private buildHud(lang: "en" | "zh"): void {

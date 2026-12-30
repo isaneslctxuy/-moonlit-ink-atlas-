@@ -4,7 +4,7 @@ Moonlit Ink Atlas turns your Obsidian notes and their links into an offline WebG
 
 **Free & Open Source (MIT) + Optional Paid Theme & Poster Frame Pack ($12 one-time on Creem).** The plugin includes every core feature for free; the optional pack adds more visual themes and poster frames.
 
-**Interactive web demo:** `https://isaneslctxuy.github.io/-moonlit-ink-atlas-/` (uses a fictional sample vault)
+**Interactive web demo:** `https://isaneslctxuy.github.io/-moonlit-ink-atlas-/docs/` (uses a fictional sample vault)
 
 ![Moonlit Ink Atlas showing a 3D knowledge graph in Daylight Xuan Paper and Moonlit Ink Blue](https://raw.githubusercontent.com/isaneslctxuy/-moonlit-ink-atlas-/main/docs/images/readme-showcase-1200x675.png)
 
