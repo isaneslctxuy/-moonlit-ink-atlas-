@@ -137,3 +137,5 @@ This community plugin is not affiliated with or endorsed by Obsidian.
 
 - [PPTX Exporter](https://community.obsidian.md/plugins/pptx-exporter), an Obsidian plugin that turns Markdown notes into editable PowerPoint presentations.
 - [InkHue](https://isaneslctxuy.github.io/inkhue/), a free daily puzzle about traditional Chinese colors.
+- [SelfHost Automation Atlas](https://isaneslctxuy.github.io/selfhost-atlas/), a free index of self-hosted automation projects and n8n workflow scenarios.
+- [Ink & Wash NPR](https://github.com/isaneslctxuy/ink-and-wash-npr), a free, open-source (GPL-3.0) Blender add-on for procedural Eastern ink-wash shaders.
